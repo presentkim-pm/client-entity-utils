@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace kim\present\traits\humanoid;
+namespace kim\present\cliententityutils;
 
 use pocketmine\entity\Entity;
 use pocketmine\item\Item;

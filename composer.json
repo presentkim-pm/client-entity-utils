@@ -1,6 +1,6 @@
 {
-  "name": "presentkim/humanoid-trait",
-  "description": "Trait that turns a custom entity into a humanoid (player-looking) entity for axolotl-pm/PocketMine-MP",
+  "name": "presentkim/client-entity-utils",
+  "description": "Entities that only exist on the clients of their viewers, and a trait that makes a custom entity look like a player, for axolotl-pm/PocketMine-MP",
   "type": "library",
   "license": "MIT",
   "require": {
@@ -14,12 +14,12 @@
   },
   "autoload": {
     "psr-4": {
-      "kim\\present\\traits\\humanoid\\": "src/kim/present/traits/humanoid/"
+      "kim\\present\\cliententityutils\\": "src/kim/present/cliententityutils/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "kim\\present\\traits\\humanoid\\tests\\": "tests/"
+      "kim\\present\\cliententityutils\\tests\\": "tests/"
     }
   },
   "scripts": {

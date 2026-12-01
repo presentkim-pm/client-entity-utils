@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace kim\present\traits\humanoid\tests;
+namespace kim\present\cliententityutils\tests;
 
-use kim\present\traits\humanoid\HumanoidTrait;
+use kim\present\cliententityutils\HumanoidTrait;
 use PHPUnit\Framework\TestCase;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntitySizeInfo;

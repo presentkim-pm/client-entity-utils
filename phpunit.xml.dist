@@ -8,7 +8,7 @@
          failOnNotice="true"
          displayDetailsOnTestsThatTriggerDeprecations="true">
   <testsuites>
-    <testsuite name="humanoid-trait">
+    <testsuite name="client-entity-utils">
       <directory>tests</directory>
     </testsuite>
   </testsuites>
