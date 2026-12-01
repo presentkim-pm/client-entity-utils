@@ -14,3 +14,11 @@ if(!file_exists($serverVendor) && !@symlink('../..', $serverVendor) && !is_dir($
 }
 
 require_once $vendor . '/autoload.php';
+
+if(!extension_loaded('encoding')){
+    // Test-only stand-in for pmmp/ext-encoding, see the file for its limits
+    require __DIR__ . '/polyfill/encoding.php';
+}
+if(!extension_loaded('morton')){
+    require __DIR__ . '/polyfill/morton.php';
+}
