@@ -75,8 +75,8 @@ final class HumanoidTraitTest extends TestCase{
 
     public function testItemsAreKept() : void{
         $entity = $this->create();
-        $held = $this->createStub(Item::class);
-        $offhand = $this->createStub(Item::class);
+        $held = self::createStub(Item::class);
+        $offhand = self::createStub(Item::class);
         (new \ReflectionProperty(DummyHumanoid::class, "heldItem"))->setValue($entity, $held);
         (new \ReflectionProperty(DummyHumanoid::class, "offhandItem"))->setValue($entity, $offhand);
         self::assertSame($held, $entity->getItemInHand());

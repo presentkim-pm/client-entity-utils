@@ -53,7 +53,11 @@ use pocketmine\player\Player;
 use Ramsey\Uuid\UuidInterface;
 use function array_fill;
 
-/** This trait override most methods in the {@link Entity} abstract class. */
+/**
+ * This trait override most methods in the {@link Entity} abstract class.
+ *
+ * @phpstan-require-extends Entity
+ */
 trait HumanoidTrait{
     protected UuidInterface $uuid;
     protected SkinData $skinData;
@@ -61,7 +65,6 @@ trait HumanoidTrait{
     protected ?Item $offhandItem = null;
 
     protected function sendSpawnPacket(Player $player) : void{
-        /** @var Entity $this */
         $this->getNetworkProperties()->setByte(EntityMetadataProperties::COLOR, 0);
 
         $session = $player->getNetworkSession();
@@ -109,12 +112,10 @@ trait HumanoidTrait{
     }
 
     public function getHeadYaw() : float{
-        /** @var Entity $this */
         return $this->location->yaw;
     }
 
     public function broadcastMovement(bool $teleport = false) : void{
-        /** @var Entity $this */
         NetworkBroadcastUtils::broadcastPackets($this->hasSpawned, [MovePlayerPacket::simple(
             $this->id,
             $this->getOffsetPosition($this->location),
@@ -155,7 +156,6 @@ trait HumanoidTrait{
 
     /** @param Player[]|null $targets */
     public function sendSkin(?array $targets = null) : void{
-        /** @var Entity $this */
         NetworkBroadcastUtils::broadcastPackets($targets ?? $this->hasSpawned, [
             PlayerSkinPacket::create($this->uuid, "", "", $this->skinData)
         ]);
@@ -181,7 +181,6 @@ trait HumanoidTrait{
 
     /** @param Player[]|null $targets */
     public function sendEquipment(Item $item, int $windowId, int $inventorySlot = 0, ?array $targets = null) : void{
-        /** @var Entity $this */
         foreach($targets ?? $this->hasSpawned as $player){
             if(!$player->isConnected()){
                 continue;
