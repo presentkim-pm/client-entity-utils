@@ -12,9 +12,9 @@
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
-  <h3>humanoid-trait</h3>
+  <h3>client-entity-utils</h3>
   <p align="center">
-    Make a custom entity look like a player: skin, name tag and held items.
+    Entities that only exist on the clients of their viewers, and a trait that makes a custom entity look like a player.
 
 [Packagist][packagist-url] · [Changelog](CHANGELOG.md) · [Report a bug][issues-url] · [Request a feature][issues-url]
 
@@ -22,29 +22,31 @@
 </div>
 
 ```php
-final class NpcEntity extends Entity{
-    use HumanoidTrait;
-}
+ClientEntity::human($skin, $pos)->setNameTag("Guide")->spawnTo($player);
 ```
 
 -----
 
-## 🌟 Why humanoid-trait?
+## 🌟 Why client-entity-utils?
 
-A plain `Entity` cannot be sent to the client as a player. `HumanoidTrait` overrides the spawn, movement,
-skin and equipment packets of `Entity` so that any entity class can be shown as a player model.
+Models, NPCs, holograms and container entities often need nothing from the world: no ticking, no physics, no saving,
+and only some players should see them. Building their packets by hand means runtime IDs, metadata, player list
+entries, skins and equipment conversion every time.
 
-- **Skin** : `setSkin()` / `sendSkin()` with a `SkinData`
-- **Equipment** : `setItemInHand()` / `setItemInOffHand()`, converted with each viewer's own type converter
-- **Movement** : sent as `MovePlayerPacket` with the player eye offset
-- **Tested** : on PHP 8.4 / 8.5 against the real `Entity` class
+- **`ClientEntity`** : an entity of any type, or a player model with a skin, that the world knows nothing of. Set its
+  metadata, equipment and position, and choose who sees it
+- **`HumanoidTrait`** : for a real `Entity` class of your own that must look like a player (skin, equipment, movement)
+- **Tested** : on PHP 8.4 / 8.5, PHPStan level 9 with strict rules
+
+> Formerly `presentkim/humanoid-trait`. Its 2.x versions stay on Packagist for existing plugins; from 3.0.0 the trait
+> is `kim\present\cliententityutils\HumanoidTrait`.
 
 -----
 
 ## 📦 Installation
 
 ```sh
-composer require presentkim/humanoid-trait
+composer require presentkim/client-entity-utils
 ```
 
 | Requirement | Version                                                           |
@@ -59,10 +61,37 @@ composer require presentkim/humanoid-trait
 
 ## 🚀 Quick start
 
+### A client-only entity
+
+```php
+use kim\present\cliententityutils\ClientEntities;
+use kim\present\cliententityutils\ClientEntity;
+use pocketmine\item\VanillaItems;
+use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
+use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags;
+
+// onEnable(), needed for player models
+ClientEntities::register($this);
+
+$npc = ClientEntity::human($player->getSkin(), $pos, yaw: 90.0)
+    ->setNameTag("Guide")
+    ->setFlag(EntityMetadataFlags::IMMOBILE)
+    ->setMainHand(VanillaItems::DIAMOND_SWORD());
+$npc->spawnTo($player);
+
+$skeleton = ClientEntity::actor(EntityIds::WITHER_SKELETON, $pos)->setScale(0.75);
+$skeleton->spawnTo($player);
+
+$npc->teleport($pos->add(0, 1, 0));
+$npc->despawnFromAll();
+```
+
+### A real entity that looks like a player
+
 The entity class must provide `getName()`, and set `$uuid` and `$skinData` before it is spawned.
 
 ```php
-use kim\present\traits\humanoid\HumanoidTrait;
+use kim\present\cliententityutils\HumanoidTrait;
 use pocketmine\entity\Entity;
 use Ramsey\Uuid\Uuid;
 
@@ -89,7 +118,31 @@ final class NpcEntity extends Entity{
 
 -----
 
-## 📖 API reference
+"## 📖 API reference
+
+All classes are in `kim\present\cliententityutils`.
+
+### `ClientEntity`
+
+| Method                                                                                     | Description                                                          |
+|--------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| `ClientEntities::register(PluginBase $plugin) : void`                                      | Needed before spawning a player model. Call once from `onEnable()`   |
+| `ClientEntity::actor(string $type, Vector3 $pos, float $yaw = 0, float $pitch = 0) : self` | An entity of an `EntityIds` type                                     |
+| `ClientEntity::human(Skin $skin, Vector3 $pos, float $yaw = 0, float $pitch = 0) : self`   | A player model wearing the skin                                      |
+| `setNameTag()`, `setScale()`, `setFlag()`, `setBoundingBox()`                              | Metadata helpers, sent to the viewers                                |
+| `getMetadata() : EntityMetadataCollection`, `sendMetadata() : void`                        | Any other metadata                                                   |
+| `setArmor()`, `setMainHand()`, `setOffHand()`                                              | Equipment, sent only when it changed                                 |
+| `teleport(Vector3 $pos, ?float $yaw = null, ?float $pitch = null) : self`                  | Moves the entity                                                     |
+| `spawnTo(Player)`, `despawnFrom(Player)`, `despawnFromAll()`, `getViewers()`               | Viewers                                                              |
+| `createSpawnPackets(NetworkSession)`, `createDespawnPackets()`, `createListRemovalPacket()` | The packets, to send them yourself (with a `ContainerOpenPacket`, for example) |
+| `getActorId() : int`                                                                       | The ID the clients know the entity by (`live_horse_renderer`, links) |
+
+- A player model gets a player list entry for its skin. The client loads the skin from it, so it is removed only
+  `ClientEntity::LIST_ENTRY_TICKS` (20) ticks after the spawn: removing it in the same batch left the default skin
+  about half the time.
+- Items and skins are converted with each viewer's own type converter. Viewers are held weakly.
+
+### `HumanoidTrait`
 
 | Method                                             | Description                                              |
 |----------------------------------------------------|----------------------------------------------------------|
@@ -107,6 +160,7 @@ final class NpcEntity extends Entity{
 
 ```sh
 composer install --ignore-platform-req='ext-*'
+composer analyse
 composer test
 ```
 
@@ -117,24 +171,24 @@ composer test
 Distributed under the **MIT** License. See [LICENSE][license-url] for more information.
 
 
-[packagist-badge]: https://img.shields.io/packagist/v/presentkim/humanoid-trait.svg?style=for-the-badge
+[packagist-badge]: https://img.shields.io/packagist/v/presentkim/client-entity-utils.svg?style=for-the-badge
 
-[packagist-url]: https://packagist.org/packages/presentkim/humanoid-trait
+[packagist-url]: https://packagist.org/packages/presentkim/client-entity-utils
 
-[ci-badge]: https://img.shields.io/github/actions/workflow/status/presentkim-pm/humanoid-trait/ci.yml?branch=main&style=for-the-badge
+[ci-badge]: https://img.shields.io/github/actions/workflow/status/presentkim-pm/client-entity-utils/ci.yml?branch=main&style=for-the-badge
 
-[ci-url]: https://github.com/presentkim-pm/humanoid-trait/actions/workflows/ci.yml
+[ci-url]: https://github.com/presentkim-pm/client-entity-utils/actions/workflows/ci.yml
 
-[stars-badge]: https://img.shields.io/github/stars/presentkim-pm/humanoid-trait.svg?style=for-the-badge
+[stars-badge]: https://img.shields.io/github/stars/presentkim-pm/client-entity-utils.svg?style=for-the-badge
 
-[license-badge]: https://img.shields.io/github/license/presentkim-pm/humanoid-trait.svg?style=for-the-badge
+[license-badge]: https://img.shields.io/github/license/presentkim-pm/client-entity-utils.svg?style=for-the-badge
 
-[stars-url]: https://github.com/presentkim-pm/humanoid-trait/stargazers
+[stars-url]: https://github.com/presentkim-pm/client-entity-utils/stargazers
 
-[issues-url]: https://github.com/presentkim-pm/humanoid-trait/issues
+[issues-url]: https://github.com/presentkim-pm/client-entity-utils/issues
 
-[license-url]: https://github.com/presentkim-pm/humanoid-trait/blob/main/LICENSE
+[license-url]: https://github.com/presentkim-pm/client-entity-utils/blob/main/LICENSE
 
-[legacy-url]: https://github.com/presentkim-pm/humanoid-trait/tree/legacy/pmmp-5.44
+[legacy-url]: https://github.com/presentkim-pm/client-entity-utils/tree/legacy/pmmp-5.44
 
 [axolotl-url]: https://github.com/axolotl-pm/PocketMine-MP

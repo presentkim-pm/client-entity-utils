@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+Version 3.0.0. The package is renamed from `presentkim/humanoid-trait` to `presentkim/client-entity-utils`; the 2.x versions
+of `presentkim/humanoid-trait` stay as they are.
+
+### ⚠️ Breaking changes
+- Package `presentkim/client-entity-utils`, namespace `kim\present\cliententityutils`: the trait is now
+  `kim\present\cliententityutils\HumanoidTrait`.
+
+### ✨ Features
+- `ClientEntity`: an entity that only exists on the clients of its viewers, of any entity type (`actor()`) or a player
+  model with a skin (`human()`). Metadata helpers, equipment sent only when it changes, `teleport()`, a weak viewer set,
+  and `createSpawnPackets()` for sending the packets yourself. Equipment packets are left out while nothing is equipped.
+- `ClientEntities::register()`: the scheduler for removing a player model's list entry 20 ticks after the spawn.
+
+### 🔧 Development
+- PHPStan level 9 with strict rules runs in CI (`composer analyse`). `HumanoidTrait` declares
+  `@phpstan-require-extends Entity`.
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit virion version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) is kept on the
