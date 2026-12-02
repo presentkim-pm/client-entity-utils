@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 (2026-12-02)
 
 Version 3.0.0. The package is renamed from `presentkim/humanoid-trait` to `presentkim/client-entity-utils`; the 2.x versions
 of `presentkim/humanoid-trait` stay as they are.
